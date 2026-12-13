@@ -1,5 +1,10 @@
 package cli;
 
+import Repository.EmpresaRepository;
+import Repository.EmpresaRepositoryImpl;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -14,9 +19,13 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
+import javafx.util.StringConverter;
+import model.Contacto;
+import model.Empresa;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Objects;
 
 public class ContactosController {
@@ -45,14 +54,17 @@ public class ContactosController {
     @FXML private TextField txtNombreContacto;
     @FXML private TextField txtEmailContacto;
     @FXML private TextField txtTelefonoContacto;
-    @FXML private ComboBox<String> cmbEmpresaContacto;
+    @FXML private ComboBox<Empresa> cmbEmpresaContacto;
     @FXML private TextField txtPuestoContacto;
     @FXML private DatePicker dpFechaContacto;
     @FXML private TextArea txtNotasContacto;
     @FXML private Button btnLimpiarContacto;
     @FXML private Button btnGuardarContacto;
 
-    // --- Datos y estado ---
+    // --- Persistencia y datos ---
+    private final EntityManagerFactory emf = Persistence.createEntityManagerFactory("candidaturasPU");
+    private final EmpresaRepository empresaRepository = new EmpresaRepositoryImpl(emf);
+
     private final ObservableList<Contacto> datosContactos = FXCollections.observableArrayList();
     private FilteredList<Contacto> contactosFiltrados;
     private Contacto contactoEnEdicion = null;
@@ -63,19 +75,22 @@ public class ContactosController {
         configurarComboEmpresas();
         configurarBusqueda();
         configurarNavegacion();
-        cargarDatosEjemplo();
+        cargarContactosDesdeBd();
         limpiarFormulario();
     }
 
     private void configurarColumnas() {
         colNombreContacto.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getNombre()));
-        colEmpresaContacto.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getEmpresa()));
+        colEmpresaContacto.setCellValueFactory(cell -> {
+            Empresa emp = cell.getValue().getEmpresaActual();
+            return new SimpleStringProperty(emp != null ? emp.getNombre() : "");
+        });
         colPuestoContacto.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getPuesto()));
         colEmailContacto.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getEmail()));
         colTelefonoContacto.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getTelefono()));
 
         if (colFechaContacto != null) {
-            colFechaContacto.setCellValueFactory(cell -> new SimpleObjectProperty<>(cell.getValue().getFechaUltimoContacto()));
+            colFechaContacto.setCellValueFactory(cell -> new SimpleObjectProperty<>(cell.getValue().getFechaContacto()));
         }
 
         colAccionesContacto.setCellFactory(col -> new TableCell<>() {
@@ -108,13 +123,22 @@ public class ContactosController {
     }
 
     private void configurarComboEmpresas() {
-        // Sustituye esta lista por tu servicio/repositorio de empresas del proyecto
-        cmbEmpresaContacto.setItems(FXCollections.observableArrayList(
-                "Indra Sistemas",
-                "Accenture",
-                "NTT Data",
-                "BBVA"
-        ));
+        cmbEmpresaContacto.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(Empresa empresa) {
+                return empresa == null ? "" : empresa.getNombre();
+            }
+
+            @Override
+            public Empresa fromString(String string) {
+                if (string == null || string.isBlank()) return null;
+                return cmbEmpresaContacto.getItems().stream()
+                        .filter(e -> string.equalsIgnoreCase(e.getNombre()))
+                        .findFirst()
+                        .orElse(null);
+            }
+        });
+        cmbEmpresaContacto.setItems(FXCollections.observableArrayList(empresaRepository.findAll()));
     }
 
     private void configurarBusqueda() {
@@ -126,8 +150,9 @@ public class ContactosController {
                 if (filtro.isEmpty()) {
                     return true;
                 }
+                String nombreEmp = contacto.getEmpresaActual() != null ? contacto.getEmpresaActual().getNombre() : "";
                 boolean coincideNombre = contacto.getNombre() != null && contacto.getNombre().toLowerCase().contains(filtro);
-                boolean coincideEmpresa = contacto.getEmpresa() != null && contacto.getEmpresa().toLowerCase().contains(filtro);
+                boolean coincideEmpresa = nombreEmp.toLowerCase().contains(filtro);
                 boolean coincidePuesto = contacto.getPuesto() != null && contacto.getPuesto().toLowerCase().contains(filtro);
                 boolean coincideEmail = contacto.getEmail() != null && contacto.getEmail().toLowerCase().contains(filtro);
                 return coincideNombre || coincideEmpresa || coincidePuesto || coincideEmail;
@@ -148,37 +173,77 @@ public class ContactosController {
         btnNavEstadisticas.setOnAction(e -> navegarA("/estadisticas.fxml"));
     }
 
+    private void cargarContactosDesdeBd() {
+        EntityManager em = emf.createEntityManager();
+        try {
+            List<Contacto> lista = em.createQuery(
+                    "SELECT c FROM Contacto c LEFT JOIN FETCH c.empresaActual", Contacto.class
+            ).getResultList();
+            datosContactos.setAll(lista);
+        } finally {
+            em.close();
+        }
+    }
+
     @FXML
     private void guardarContacto() {
         String nombre = textoLimpio(txtNombreContacto.getText());
         String email = textoLimpio(txtEmailContacto.getText());
         String telefono = textoLimpio(txtTelefonoContacto.getText());
-        String empresa = cmbEmpresaContacto.getValue();
+        Empresa empresa = cmbEmpresaContacto.getValue();
         String puesto = textoLimpio(txtPuestoContacto.getText());
         LocalDate fecha = dpFechaContacto.getValue();
         String notas = textoLimpio(txtNotasContacto.getText());
 
-        if (nombre.isEmpty() || email.isEmpty() || empresa == null || empresa.isBlank()) {
+        if (nombre.isEmpty() || email.isEmpty() || empresa == null) {
             mostrarAlerta(Alert.AlertType.WARNING, "Campos obligatorios",
-                    "Completa al menos el Nombre, el Email y la Empresa del contacto.");
+                    "Completa al menos el Nombre, el Email y selecciona una Empresa.");
             return;
         }
 
-        if (contactoEnEdicion == null) {
-            Contacto nuevo = new Contacto(nombre, empresa, puesto, email, telefono, fecha, notas);
-            datosContactos.add(nuevo);
-        } else {
-            contactoEnEdicion.setNombre(nombre);
-            contactoEnEdicion.setEmpresa(empresa);
-            contactoEnEdicion.setPuesto(puesto);
-            contactoEnEdicion.setEmail(email);
-            contactoEnEdicion.setTelefono(telefono);
-            contactoEnEdicion.setFechaUltimoContacto(fecha);
-            contactoEnEdicion.setNotas(notas);
-            tablaContactos.refresh();
-        }
+        EntityManager em = emf.createEntityManager();
+        try {
+            em.getTransaction().begin();
+            Empresa empresaGestionada = empresa.getId() != null ? em.find(Empresa.class, empresa.getId()) : em.merge(empresa);
 
-        limpiarFormulario();
+            if (contactoEnEdicion == null) {
+                Contacto nuevo = new Contacto();
+                nuevo.setNombre(nombre);
+                nuevo.setEmpresaActual(empresaGestionada);
+                nuevo.setPuesto(puesto);
+                nuevo.setEmail(email);
+                nuevo.setTelefono(telefono);
+                nuevo.setFechaContacto(fecha);
+                nuevo.setNotas(notas);
+                em.persist(nuevo);
+                em.getTransaction().commit();
+                datosContactos.add(nuevo);
+            } else {
+                contactoEnEdicion.setNombre(nombre);
+                contactoEnEdicion.setEmpresaActual(empresaGestionada);
+                contactoEnEdicion.setPuesto(puesto);
+                contactoEnEdicion.setEmail(email);
+                contactoEnEdicion.setTelefono(telefono);
+                contactoEnEdicion.setFechaContacto(fecha);
+                contactoEnEdicion.setNotas(notas);
+                Contacto actualizado = em.merge(contactoEnEdicion);
+                em.getTransaction().commit();
+
+                int indice = datosContactos.indexOf(contactoEnEdicion);
+                if (indice >= 0) {
+                    datosContactos.set(indice, actualizado);
+                }
+                tablaContactos.refresh();
+            }
+
+            limpiarFormulario();
+        } catch (Exception ex) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            mostrarAlerta(Alert.AlertType.ERROR, "Error al guardar",
+                    "No se pudo guardar el contacto en la base de datos: " + ex.getMessage());
+        } finally {
+            em.close();
+        }
     }
 
     @FXML
@@ -201,9 +266,20 @@ public class ContactosController {
         txtNombreContacto.setText(contacto.getNombre());
         txtEmailContacto.setText(contacto.getEmail());
         txtTelefonoContacto.setText(contacto.getTelefono());
-        cmbEmpresaContacto.setValue(contacto.getEmpresa());
+
+        Empresa empActual = contacto.getEmpresaActual();
+        if (empActual != null && empActual.getId() != null) {
+            Empresa match = cmbEmpresaContacto.getItems().stream()
+                    .filter(e -> Objects.equals(e.getId(), empActual.getId()))
+                    .findFirst()
+                    .orElse(empActual);
+            cmbEmpresaContacto.setValue(match);
+        } else {
+            cmbEmpresaContacto.setValue(null);
+        }
+
         txtPuestoContacto.setText(contacto.getPuesto());
-        dpFechaContacto.setValue(contacto.getFechaUltimoContacto());
+        dpFechaContacto.setValue(contacto.getFechaContacto());
         txtNotasContacto.setText(contacto.getNotas());
         txtNombreContacto.requestFocus();
     }
@@ -212,14 +288,28 @@ public class ContactosController {
         Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
         confirmacion.setTitle("Eliminar contacto");
         confirmacion.setHeaderText("¿Eliminar a " + contacto.getNombre() + "?");
-        confirmacion.setContentText("Se quitará de la lista de contactos.");
+        confirmacion.setContentText("Se eliminará de la base de datos.");
 
         confirmacion.showAndWait().ifPresent(resp -> {
             if (resp == ButtonType.OK) {
-                if (Objects.equals(contactoEnEdicion, contacto)) {
-                    limpiarFormulario();
+                EntityManager em = emf.createEntityManager();
+                try {
+                    em.getTransaction().begin();
+                    Contacto gestionado = em.contains(contacto) ? contacto : em.merge(contacto);
+                    em.remove(gestionado);
+                    em.getTransaction().commit();
+
+                    if (Objects.equals(contactoEnEdicion, contacto)) {
+                        limpiarFormulario();
+                    }
+                    datosContactos.remove(contacto);
+                } catch (Exception ex) {
+                    if (em.getTransaction().isActive()) em.getTransaction().rollback();
+                    mostrarAlerta(Alert.AlertType.ERROR, "Error al borrar",
+                            "No se pudo eliminar el contacto: " + ex.getMessage());
+                } finally {
+                    em.close();
                 }
-                datosContactos.remove(contacto);
             }
         });
     }
@@ -244,47 +334,5 @@ public class ContactosController {
 
     private String textoLimpio(String valor) {
         return valor == null ? "" : valor.trim();
-    }
-
-    private void cargarDatosEjemplo() {
-        datosContactos.setAll(
-                new Contacto("Lucía Martín", "Indra Sistemas", "HR Recruiter", "lucia.martin@indra.es", "+34 600 111 222", LocalDate.now().minusDays(3), "Contacto por LinkedIn"),
-                new Contacto("Carlos Ruiz", "Accenture", "Engineering Manager", "carlos.ruiz@accenture.com", "+34 600 333 444", LocalDate.now().minusDays(9), "Entrevista técnica")
-        );
-    }
-
-    public static class Contacto {
-        private String nombre;
-        private String empresa;
-        private String puesto;
-        private String email;
-        private String telefono;
-        private LocalDate fechaUltimoContacto;
-        private String notas;
-
-        public Contacto(String nombre, String empresa, String puesto, String email, String telefono, LocalDate fechaUltimoContacto, String notas) {
-            this.nombre = nombre;
-            this.empresa = empresa;
-            this.puesto = puesto;
-            this.email = email;
-            this.telefono = telefono;
-            this.fechaUltimoContacto = fechaUltimoContacto;
-            this.notas = notas;
-        }
-
-        public String getNombre() { return nombre; }
-        public void setNombre(String nombre) { this.nombre = nombre; }
-        public String getEmpresa() { return empresa; }
-        public void setEmpresa(String empresa) { this.empresa = empresa; }
-        public String getPuesto() { return puesto; }
-        public void setPuesto(String puesto) { this.puesto = puesto; }
-        public String getEmail() { return email; }
-        public void setEmail(String email) { this.email = email; }
-        public String getTelefono() { return telefono; }
-        public void setTelefono(String telefono) { this.telefono = telefono; }
-        public LocalDate getFechaUltimoContacto() { return fechaUltimoContacto; }
-        public void setFechaUltimoContacto(LocalDate fechaUltimoContacto) { this.fechaUltimoContacto = fechaUltimoContacto; }
-        public String getNotas() { return notas; }
-        public void setNotas(String notas) { this.notas = notas; }
     }
 }
