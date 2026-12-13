@@ -1,5 +1,7 @@
 package model;
 
+import lombok.Data;
+
 import java.time.LocalDate;
 
 /**
