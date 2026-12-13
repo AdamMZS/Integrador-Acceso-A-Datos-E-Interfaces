@@ -7,11 +7,10 @@
 
         <!-- Conexión a MySQL -->
         <property name="hibernate.connection.driver_class">com.mysql.cj.jdbc.Driver</property>
-        <property name="hibernate.connection.url">jdbc:mysql://localhost:3307/ad?useSSL=false&amp;serverTimezone=UTC&amp;allowPublicKeyRetrieval=true</property>
+        <property name="hibernate.connection.url">jdbc:mysql://localhost:3307/Candidaturas?useSSL=false&amp;serverTimezone=UTC&amp;allowPublicKeyRetrieval=true</property>
         <property name="hibernate.connection.username">user</property>
-        <property name="hibernate.connection.password">DB_PWD</property>
+        <property name="hibernate.connection.password">pwd</property>
         <property name="hibernate.current_session_context_class">thread</property>
-        <property name="hibernate.dialect">org.hibernate.dialect.MySQLDialect</property>
 
         <!-- Desarrollo: crea/actualiza tablas automáticamente -->
         <property name="hibernate.hbm2ddl.auto">update</property>

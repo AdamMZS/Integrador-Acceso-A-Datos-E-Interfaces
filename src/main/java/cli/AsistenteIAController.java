@@ -33,8 +33,7 @@ public class AsistenteIAController {
 
     @FXML
     public void initialize() {
-        // Modelo por defecto; puedes inyectar tu propio OllamaService con setOllamaService(...)
-        this.ollamaService = new OllamaService("llama3.2");
+        this.ollamaService = new OllamaService("llama3.2:1b");
         mostrarCargando(false);
         ocultarError();
     }

@@ -121,7 +121,7 @@ public class EmpresasController {
     private void configurarNavegacion() {
         btnNavInicio.setOnAction(e -> navegarA("/inicio.fxml"));
         btnNavCandidaturas.setOnAction(e -> navegarA("/listado.fxml"));
-        btnNavAnadir.setOnAction(e -> navegarA("/anadir_candidatura.fxml"));
+        btnNavAnadir.setOnAction(e -> navegarA("/formulario.fxml"));
         btnNavEmpresas.setOnAction(e -> txtBuscarEmpresa.requestFocus());
         btnNavContactos.setOnAction(e -> navegarA("/contactos.fxml"));
         btnNavEstadisticas.setOnAction(e -> navegarA("/estadisticas.fxml"));

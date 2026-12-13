@@ -20,6 +20,7 @@ import model.Candidatura;
 import model.EstadoCandidatura;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -192,19 +193,10 @@ public class ListadoController {
         String texto = txtBuscar.getText() == null ? "" : txtBuscar.getText().toLowerCase().trim();
         String estadoSel = cmbEstado.getValue();
         String empresaSel = cmbEmpresa.getValue();
-        String salarioTxt = txtSalarioMin.getText() == null ? "" : txtSalarioMin.getText().trim();
         LocalDate fechaDesde = dpFechaFiltro.getValue();
 
-        Double salarioMin = null;
-        if (!salarioTxt.isEmpty()) {
-            try {
-                salarioMin = Double.parseDouble(salarioTxt.replace(",", "."));
-            } catch (NumberFormatException ignored) {}
-        }
-        final Double minFinal = salarioMin;
-
         filteredData.setPredicate(c -> {
-            String nombreEmpresa = (c.empresa() != null && c.empresa().nombre() != null) ? c.empresa().nombre() : "";
+            String nombreEmpresa = c.empresa() != null ? c.empresa() : "";
 
             boolean coincideTexto = texto.isEmpty()
                     || (c.titulo() != null && c.titulo().toLowerCase().contains(texto))
@@ -217,12 +209,10 @@ public class ListadoController {
             boolean coincideEmpresa = empresaSel == null || empresaSel.equals("Empresa: Todas")
                     || nombreEmpresa.equals(empresaSel);
 
-            boolean coincideSalario = (minFinal == null) || (c.salario() >= minFinal);
-
             boolean coincideFecha = (fechaDesde == null)
                     || (c.fechaPostulacion() != null && !c.fechaPostulacion().isBefore(fechaDesde));
 
-            return coincideTexto && coincideEstado && coincideEmpresa && coincideSalario && coincideFecha;
+            return coincideTexto && coincideEstado && coincideEmpresa && coincideFecha;
         });
 
         paginaActual = 1;

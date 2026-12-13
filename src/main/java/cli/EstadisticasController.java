@@ -51,7 +51,7 @@ public class EstadisticasController {
     private void configurarNavegacion() {
         btnNavInicio.setOnAction(e -> navegarA("inicio.fxml"));
         btnNavCandidaturas.setOnAction(e -> navegarA("listado.fxml"));
-        btnNavAnadir.setOnAction(e -> navegarA("anadir_candidatura.fxml"));
+        btnNavAnadir.setOnAction(e -> navegarA("/formulario.fxml"));
         btnNavEmpresas.setOnAction(e -> navegarA("empresas.fxml"));
         btnNavContactos.setOnAction(e -> navegarA("contactos.fxml"));
         btnNavEstadisticas.setOnAction(e -> actualizarEstadisticas());
