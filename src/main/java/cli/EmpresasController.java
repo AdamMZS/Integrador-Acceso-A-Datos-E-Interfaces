@@ -1,5 +1,9 @@
 package cli;
 
+import Repository.EmpresaRepository;
+import Repository.EmpresaRepositoryImpl;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -14,6 +18,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
+import model.Empresa;
 
 import java.io.IOException;
 import java.time.LocalDate;
@@ -32,7 +37,7 @@ public class EmpresasController {
     // --- Tabla y búsqueda ---
     @FXML private TextField txtBuscarEmpresa;
     @FXML private TableView<Empresa> tablaEmpresas;
-    @FXML private TableColumn<Empresa, Integer> colIdEmpresa;
+    @FXML private TableColumn<Empresa, Long> colIdEmpresa;
     @FXML private TableColumn<Empresa, String> colNombreEmpresa;
     @FXML private TableColumn<Empresa, String> colSectorEmpresa;
     @FXML private TableColumn<Empresa, String> colWebEmpresa;
@@ -47,18 +52,20 @@ public class EmpresasController {
     @FXML private Button btnLimpiarEmpresa;
     @FXML private Button btnGuardarEmpresa;
 
-    // --- Datos y estado de edición ---
+    // --- Persistencia y datos ---
+    private final EntityManagerFactory emf = Persistence.createEntityManagerFactory("candidaturasPU");
+    private final EmpresaRepository empresaRepository = new EmpresaRepositoryImpl(emf);
+
     private final ObservableList<Empresa> datosEmpresas = FXCollections.observableArrayList();
     private FilteredList<Empresa> empresasFiltradas;
     private Empresa empresaEnEdicion = null;
-    private int siguienteId = 1;
 
     @FXML
     public void initialize() {
         configurarColumnas();
         configurarBusqueda();
         configurarNavegacion();
-        cargarDatosEjemplo();
+        cargarEmpresasDesdeBd();
         limpiarFormulario();
     }
 
@@ -127,6 +134,10 @@ public class EmpresasController {
         btnNavEstadisticas.setOnAction(e -> navegarA("/estadisticas.fxml"));
     }
 
+    private void cargarEmpresasDesdeBd() {
+        datosEmpresas.setAll(empresaRepository.findAll());
+    }
+
     @FXML
     private void guardarEmpresa() {
         String nombre = txtNombreEmpresa.getText() == null ? "" : txtNombreEmpresa.getText().trim();
@@ -142,17 +153,33 @@ public class EmpresasController {
             web = "https://" + web;
         }
 
-        if (empresaEnEdicion == null) {
-            Empresa nueva = new Empresa(siguienteId++, nombre, sector, web, LocalDate.now());
-            datosEmpresas.add(nueva);
-        } else {
-            empresaEnEdicion.setNombre(nombre);
-            empresaEnEdicion.setSector(sector);
-            empresaEnEdicion.setWeb(web);
-            tablaEmpresas.refresh();
-        }
+        try {
+            if (empresaEnEdicion == null) {
+                Empresa nueva = new Empresa();
+                nueva.setNombre(nombre);
+                nueva.setSector(sector);
+                nueva.setWeb(web);
+                nueva.setFechaRegistro(LocalDate.now());
 
-        limpiarFormulario();
+                Empresa guardada = empresaRepository.save(nueva);
+                datosEmpresas.add(guardada);
+            } else {
+                empresaEnEdicion.setNombre(nombre);
+                empresaEnEdicion.setSector(sector);
+                empresaEnEdicion.setWeb(web);
+
+                Empresa actualizada = empresaRepository.save(empresaEnEdicion);
+                int indice = datosEmpresas.indexOf(empresaEnEdicion);
+                if (indice >= 0) {
+                    datosEmpresas.set(indice, actualizada);
+                }
+                tablaEmpresas.refresh();
+            }
+
+            limpiarFormulario();
+        } catch (Exception ex) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Error al guardar", "No se pudo guardar la empresa en la base de datos: " + ex.getMessage());
+        }
     }
 
     @FXML
@@ -178,14 +205,19 @@ public class EmpresasController {
         Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
         confirmacion.setTitle("Eliminar empresa");
         confirmacion.setHeaderText("¿Eliminar \"" + empresa.getNombre() + "\"?");
-        confirmacion.setContentText("Esta acción quitará la empresa del listado actual.");
+        confirmacion.setContentText("Esta acción eliminará la empresa de la base de datos.");
 
         confirmacion.showAndWait().ifPresent(respuesta -> {
             if (respuesta == ButtonType.OK) {
-                if (Objects.equals(empresaEnEdicion, empresa)) {
-                    limpiarFormulario();
+                try {
+                    empresaRepository.delete(empresa);
+                    if (Objects.equals(empresaEnEdicion, empresa)) {
+                        limpiarFormulario();
+                    }
+                    datosEmpresas.remove(empresa);
+                } catch (Exception ex) {
+                    mostrarAlerta(Alert.AlertType.ERROR, "Error al borrar", "No se pudo eliminar la empresa: " + ex.getMessage());
                 }
-                datosEmpresas.remove(empresa);
             }
         });
     }
@@ -206,38 +238,5 @@ public class EmpresasController {
         alerta.setHeaderText(null);
         alerta.setContentText(mensaje);
         alerta.showAndWait();
-    }
-
-    private void cargarDatosEjemplo() {
-        Empresa e1 = new Empresa(siguienteId++, "Indra Sistemas", "Consultoría IT", "https://www.indracompany.com", LocalDate.now().minusDays(12));
-        Empresa e2 = new Empresa(siguienteId++, "Accenture", "Servicios Tecnológicos", "https://www.accenture.com", LocalDate.now().minusDays(7));
-        Empresa e3 = new Empresa(siguienteId++, "BBVA", "Banca", "https://www.bbva.com", LocalDate.now().minusDays(2));
-        datosEmpresas.setAll(e1, e2, e3);
-    }
-
-    // Modelo interno de ejemplo; cámbialo por tu clase de modelo si ya existe
-    public static class Empresa {
-        private final int id;
-        private String nombre;
-        private String sector;
-        private String web;
-        private final LocalDate fechaRegistro;
-
-        public Empresa(int id, String nombre, String sector, String web, LocalDate fechaRegistro) {
-            this.id = id;
-            this.nombre = nombre;
-            this.sector = sector;
-            this.web = web;
-            this.fechaRegistro = fechaRegistro;
-        }
-
-        public int getId() { return id; }
-        public String getNombre() { return nombre; }
-        public void setNombre(String nombre) { this.nombre = nombre; }
-        public String getSector() { return sector; }
-        public void setSector(String sector) { this.sector = sector; }
-        public String getWeb() { return web; }
-        public void setWeb(String web) { this.web = web; }
-        public LocalDate getFechaRegistro() { return fechaRegistro; }
     }
 }
