@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-configuration PUBLIC
+        "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
+        "https://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+<hibernate-configuration>
+    <session-factory>
+
+        <!-- Conexión a MySQL -->
+        <property name="hibernate.connection.driver_class">com.mysql.cj.jdbc.Driver</property>
+        <property name="hibernate.connection.url">jdbc:mysql://localhost:3307/Candidaturas?useSSL=false&amp;serverTimezone=UTC&amp;allowPublicKeyRetrieval=true</property>
+        <property name="hibernate.connection.username">user</property>
+        <property name="hibernate.connection.password">pwd</property>
+        <property name="hibernate.current_session_context_class">thread</property>
+
+        <!-- Desarrollo: crea/actualiza tablas automáticamente -->
+        <property name="hibernate.hbm2ddl.auto">update</property>
+        <property name="hibernate.show_sql">true</property>
+        <property name="hibernate.format_sql">true</property>
+
+        <!-- Entidades del modelo actual -->
+        <mapping class="model.Empresa"/>
+        <mapping class="model.Oferta"/>
+        <mapping class="model.Entrevista"/>
+        <mapping class="model.Nota"/>
+        <mapping class="model.Contacto"/>
+
+    </session-factory>
+</hibernate-configuration>
