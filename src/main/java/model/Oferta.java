@@ -1,16 +1,25 @@
 package model;
 
 import jakarta.persistence.*;
+import lombok.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
 @Table(name = "oferta")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@ToString(exclude = {"empresa", "entrevistas", "notas"})
 public class Oferta {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
     private Long id;
 
     @Column(nullable = false)
@@ -35,13 +44,10 @@ public class Oferta {
     private Double salario;
 
     @OneToMany(mappedBy = "oferta", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
     private List<Entrevista> entrevistas = new ArrayList<>();
 
     @OneToMany(mappedBy = "oferta", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
     private List<Nota> notas = new ArrayList<>();
-
-    public Oferta() {
-    }
-
-    // Getters y setters...
 }
