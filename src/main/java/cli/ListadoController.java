@@ -29,6 +29,10 @@ public class ListadoController {
     @FXML private Button btnNavInicio;
     @FXML private Button btnNavCandidaturas;
     @FXML private Button btnNavAnadir;
+    @FXML private Button btnNavEmpresas;
+    @FXML private Button btnNavContactos;
+    @FXML private Button btnNavEstadisticas;
+
 
     // --- Botones superiores ---
     @FXML private Button btnImportarCSV;
@@ -38,6 +42,9 @@ public class ListadoController {
     @FXML private TextField txtBuscar;
     @FXML private ComboBox<String> cmbEstado;
     @FXML private ComboBox<String> cmbEmpresa;
+    @FXML private TextField txtSalarioMin;
+    @FXML private DatePicker dpFechaFiltro;
+
 
     // --- Tabla y columnas ---
     @FXML private TableView<Candidatura> tablaCandidaturas;
@@ -158,6 +165,9 @@ public class ListadoController {
         txtBuscar.textProperty().addListener((obs, oldVal, newVal) -> aplicarFiltros());
         cmbEstado.valueProperty().addListener((obs, oldVal, newVal) -> aplicarFiltros());
         cmbEmpresa.valueProperty().addListener((obs, oldVal, newVal) -> aplicarFiltros());
+        txtSalarioMin.textProperty().addListener((obs, oldVal, newVal) -> aplicarFiltros());
+        dpFechaFiltro.valueProperty().addListener((obs, oldVal, newVal) -> aplicarFiltros());
+
 
         actualizarTablaYPaginacion();
     }
@@ -182,25 +192,43 @@ public class ListadoController {
         String texto = txtBuscar.getText() == null ? "" : txtBuscar.getText().toLowerCase().trim();
         String estadoSel = cmbEstado.getValue();
         String empresaSel = cmbEmpresa.getValue();
+        String salarioTxt = txtSalarioMin.getText() == null ? "" : txtSalarioMin.getText().trim();
+        LocalDate fechaDesde = dpFechaFiltro.getValue();
+
+        Double salarioMin = null;
+        if (!salarioTxt.isEmpty()) {
+            try {
+                salarioMin = Double.parseDouble(salarioTxt.replace(",", "."));
+            } catch (NumberFormatException ignored) {}
+        }
+        final Double minFinal = salarioMin;
 
         filteredData.setPredicate(c -> {
+            String nombreEmpresa = (c.empresa() != null && c.empresa().nombre() != null) ? c.empresa().nombre() : "";
+
             boolean coincideTexto = texto.isEmpty()
                     || (c.titulo() != null && c.titulo().toLowerCase().contains(texto))
-                    || (c.empresa() != null && c.empresa().toLowerCase().contains(texto))
+                    || nombreEmpresa.toLowerCase().contains(texto)
                     || String.valueOf(c.id()).contains(texto);
 
             boolean coincideEstado = estadoSel == null || estadoSel.equals("Estado: Todos")
                     || (c.estadoCandidatura() != null && c.estadoCandidatura().name().equals(estadoSel));
 
             boolean coincideEmpresa = empresaSel == null || empresaSel.equals("Empresa: Todas")
-                    || (c.empresa() != null && c.empresa().equals(empresaSel));
+                    || nombreEmpresa.equals(empresaSel);
 
-            return coincideTexto && coincideEstado && coincideEmpresa;
+            boolean coincideSalario = (minFinal == null) || (c.salario() >= minFinal);
+
+            boolean coincideFecha = (fechaDesde == null)
+                    || (c.fechaPostulacion() != null && !c.fechaPostulacion().isBefore(fechaDesde));
+
+            return coincideTexto && coincideEstado && coincideEmpresa && coincideSalario && coincideFecha;
         });
 
         paginaActual = 1;
         actualizarTablaYPaginacion();
     }
+
 
     private void actualizarTablaYPaginacion() {
         int total = filteredData.size();
@@ -223,7 +251,9 @@ public class ListadoController {
         btnNavAnadir.setOnAction(e -> cambiarVista("/formulario.fxml", e));
         btnAnadirCandidatura.setOnAction(e -> cambiarVista("/formulario.fxml", e));
         btnImportarCSV.setOnAction(e -> cambiarVista("/importar.fxml", e));
-
+        btnNavEmpresas.setOnAction(e -> cambiarVista("/empresas.fxml", e));
+        btnNavContactos.setOnAction(e -> cambiarVista("/contactos.fxml", e));
+        btnNavEstadisticas.setOnAction(e -> cambiarVista("/estadisticas.fxml", e));
         btnPaginaAnterior.setOnAction(e -> { paginaActual--; actualizarTablaYPaginacion(); });
         btnPagina1.setOnAction(e -> { paginaActual = 1; actualizarTablaYPaginacion(); });
         btnPagina2.setOnAction(e -> { paginaActual = 2; actualizarTablaYPaginacion(); });

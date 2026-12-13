@@ -44,6 +44,15 @@ public class FormularioController {
     private Button btnNavAnadir;
 
     @FXML
+    private Button btnNavEmpresas;
+
+    @FXML
+    private Button btnNavContactos;
+
+    @FXML
+    private Button btnNavEstadisticas;
+
+    @FXML
     private Button btnNavCandidaturas;
 
     @FXML
@@ -80,13 +89,15 @@ public class FormularioController {
     private Label lblTituloTarjeta;
 
     @FXML
-    private TextField txtEmpresa;
+    private ComboBox<Empresa> cmbEmpresa;
 
     @FXML
     private TextField txtEnlace;
 
-    @FXML
-    private TextArea txtNotas;
+    @FXML private TextField txtSalario;
+
+    @FXML private TextArea txtDescripcion;
+
 
     @FXML
     private TextField txtTitulo;

@@ -37,6 +37,15 @@ public class DetalleController {
     private Button btnVolver;
 
     @FXML
+    private Button btnNavEmpresas;
+
+    @FXML
+    private Button btnNavContactos;
+
+    @FXML
+    private Button btnNavEstadisticas;
+
+    @FXML
     private Label lblBadgeEstadoTop;
 
     @FXML

@@ -24,6 +24,10 @@ public class ImportarController {
     @FXML private Button btnNavAnadir;
     @FXML private Button btnNavCandidaturas;
     @FXML private Button btnNavInicio;
+    @FXML private Button btnNavEmpresas;
+    @FXML private Button btnNavContactos;
+    @FXML private Button btnNavEstadisticas;
+
 
     // --- Botones inferiores ---
     @FXML private Button btnPrincipal;   // Botón "Importar"
@@ -53,7 +57,9 @@ public class ImportarController {
         btnNavCandidaturas.setOnAction(e -> cambiarVista("/listado.fxml", e));
         btnNavAnadir.setOnAction(e -> cambiarVista("/formulario.fxml", e));
         btnSecundario.setOnAction(e -> cambiarVista("/listado.fxml", e));
-
+        btnNavEmpresas.setOnAction(e -> cambiarVista("/empresas.fxml", e));
+        btnNavContactos.setOnAction(e -> cambiarVista("/contactos.fxml", e));
+        btnNavEstadisticas.setOnAction(e -> cambiarVista("/estadisticas.fxml", e));
         btnSeleccionarArchivo.setOnAction(this::seleccionarArchivo);
         btnPrincipal.setOnAction(this::importarCsv);
     }
