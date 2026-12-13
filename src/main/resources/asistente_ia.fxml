@@ -13,7 +13,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox prefHeight="540.0" prefWidth="640.0" spacing="18.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #E5E7EB; -fx-border-radius: 12; -fx-background-radius: 12;" xmlns="http://javafx.com" xmlns:fx="http://javafx.com" fx:controller="cli.AsistenteIAController">
+<VBox prefHeight="540.0" prefWidth="640.0" spacing="18.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #E5E7EB; -fx-border-radius: 12; -fx-background-radius: 12;" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cli.AsistenteIAController">
     <padding>
         <Insets bottom="24.0" left="24.0" right="24.0" top="24.0" />
     </padding>
@@ -22,9 +22,9 @@
             <children>
                 <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-background-color: #EEF2FF; -fx-background-radius: 8;">
                     <graphic>
-                        <ImageView fx:id="iconIA" fitHeight="22.0" fitWidth="22.0" pickOnBounds="true" preserveRatio="true">
+                        <ImageView fx:id="iconIA" fitHeight="40.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true">
                             <image>
-                                <Image url="@images/placeholder.png" />
+                                <Image url="@images/logo2.png" />
                             </image>
                         </ImageView>
                     </graphic>
@@ -66,7 +66,7 @@
                     <graphic>
                         <ImageView fitHeight="18.0" fitWidth="18.0" pickOnBounds="true" preserveRatio="true">
                             <image>
-                                <Image url="@images/placeholder.png" />
+                                <Image url="@images/pen.png" />
                             </image>
                         </ImageView>
                     </graphic>

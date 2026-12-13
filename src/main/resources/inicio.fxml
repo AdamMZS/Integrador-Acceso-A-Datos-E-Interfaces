@@ -8,7 +8,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox alignment="CENTER" prefHeight="720.0" prefWidth="1200.0" spacing="28.0" style="-fx-background-color: #FFFFFF;" xmlns="http://javafx.com/javafx/27" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cli.InicioController">
+<VBox alignment="CENTER" prefHeight="900.0" prefWidth="1320.0" spacing="28.0" style="-fx-background-color: #FFFFFF;" xmlns="http://javafx.com/javafx/27" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cli.InicioController">
    <children>
       <HBox alignment="CENTER" spacing="14.0">
          <children>

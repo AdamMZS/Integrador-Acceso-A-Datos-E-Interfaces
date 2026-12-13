@@ -15,8 +15,10 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
+<?import javafx.scene.control.ComboBox?>
 
-<BorderPane prefHeight="720.0" prefWidth="1200.0" style="-fx-background-color: #FFFFFF;" stylesheets="@estilos.css" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cli.FormularioController">
+
+<BorderPane prefHeight="900.0" prefWidth="1320.0" style="-fx-background-color: #FFFFFF;" stylesheets="@estilos.css" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cli.FormularioController">
 <left>
     <VBox prefWidth="230.0" spacing="20.0" style="-fx-background-color: #FAFAFA; -fx-border-color: #E5E7EB; -fx-border-width: 0 1 0 0;">
         <padding>
@@ -60,14 +62,36 @@
                            </image>
                         </ImageView>
                      </graphic></Button>
-                    <Button fx:id="btnNavAnadir" alignment="CENTER_LEFT" graphicTextGap="10.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" prefHeight="36.0" style="-fx-background-color: #EEF2FF; -fx-text-fill: #4F46E5; -fx-font-weight: bold; -fx-background-radius: 6; -fx-cursor: hand;" text="Añadir">
+                    <Button fx:id="btnNavAnadir" alignment="CENTER_LEFT" graphicTextGap="10.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" prefHeight="36.0" style="-fx-background-color: #EEF2FF; -fx-text-fill: #4F46E5; -fx-font-weight: bold; -fx-background-radius: 6; -fx-cursor: hand;" text="Añadir Candidatura">
                      <graphic>
                         <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
                            <image>
                               <Image url="@images/add.png" />
                            </image>
                         </ImageView>
-                     </graphic></Button>
+                     </graphic>
+                    </Button>
+                    <Button fx:id="btnNavEmpresas" alignment="CENTER_LEFT" graphicTextGap="10.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" prefHeight="36.0" style="-fx-background-color: transparent; -fx-text-fill: #4B5563; -fx-cursor: hand;" text="Empresas">
+                        <graphic>
+                            <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
+                                <image><Image url="@images/empresas.png" /></image>
+                            </ImageView>
+                        </graphic>
+                    </Button>
+                    <Button fx:id="btnNavContactos" alignment="CENTER_LEFT" graphicTextGap="10.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" prefHeight="36.0" style="-fx-background-color: transparent; -fx-text-fill: #4B5563; -fx-cursor: hand;" text="Contactos">
+                        <graphic>
+                            <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
+                                <image><Image url="@images/contactos.png" /></image>
+                            </ImageView>
+                        </graphic>
+                    </Button>
+                    <Button fx:id="btnNavEstadisticas" alignment="CENTER_LEFT" graphicTextGap="10.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" prefHeight="36.0" style="-fx-background-color: transparent; -fx-text-fill: #4B5563; -fx-cursor: hand;" text="Estadísticas">
+                        <graphic>
+                            <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
+                                <image><Image url="@images/estadisticas.png" /></image>
+                            </ImageView>
+                        </graphic>
+                    </Button>
                 </children>
             </VBox>
             <Region VBox.vgrow="ALWAYS" />
@@ -152,8 +176,8 @@
                                     <VBox spacing="6.0" HBox.hgrow="ALWAYS">
                                         <children>
                                             <Label style="-fx-text-fill: #374151; -fx-font-weight: bold; -fx-font-size: 12px;" text="Empresa *" />
-                                            <TextField fx:id="txtEmpresa" prefHeight="36.0" promptText="Ej. Indra" style="-fx-background-color: #FFFFFF; -fx-border-color: #D1D5DB; -fx-border-radius: 6; -fx-background-radius: 6;" />
-                                            <Label fx:id="lblErrorEmpresa" managed="false" style="-fx-text-fill: #DC2626; -fx-font-size: 11px;" text="Introduce el nombre de la empresa." visible="false" />
+                                            <ComboBox fx:id="cmbEmpresa" maxWidth="1.7976931348623157E308" prefHeight="36.0" promptText="Selecciona una empresa" style="-fx-background-color: #FFFFFF; -fx-border-color: #D1D5DB; -fx-border-radius: 6; -fx-background-radius: 6;" />
+                                            <Label fx:id="lblErrorEmpresa" managed="false" style="-fx-text-fill: #DC2626; -fx-font-size: 11px;" text="Selecciona una empresa." visible="false" />
                                         </children>
                                     </VBox>
                                 </children>
@@ -186,18 +210,29 @@
                                     </VBox>
                                 </children>
                             </HBox>
+                            <HBox spacing="20.0">
+                                <children>
+                                    <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                                        <children>
+                                            <Label style="-fx-text-fill: #374151; -fx-font-weight: bold; -fx-font-size: 12px;" text="Enlace (opcional)" />
+                                            <TextField fx:id="txtEnlace" prefHeight="36.0" promptText="https://" style="-fx-background-color: #FFFFFF; -fx-border-color: #D1D5DB; -fx-border-radius: 6; -fx-background-radius: 6;" />
+                                        </children>
+                                    </VBox>
+                                    <VBox prefWidth="280.0" spacing="6.0">
+                                        <children>
+                                            <Label style="-fx-text-fill: #374151; -fx-font-weight: bold; -fx-font-size: 12px;" text="Salario ofrecido (€) (opcional)" />
+                                            <TextField fx:id="txtSalario" prefHeight="36.0" promptText="Ej. 28000" style="-fx-background-color: #FFFFFF; -fx-border-color: #D1D5DB; -fx-border-radius: 6; -fx-background-radius: 6;" />
+                                        </children>
+                                    </VBox>
+                                </children>
+                            </HBox>
                             <VBox spacing="6.0">
                                 <children>
-                                    <Label style="-fx-text-fill: #374151; -fx-font-weight: bold; -fx-font-size: 12px;" text="Enlace (opcional)" />
-                                    <TextField fx:id="txtEnlace" prefHeight="36.0" promptText="https://" style="-fx-background-color: #FFFFFF; -fx-border-color: #D1D5DB; -fx-border-radius: 6; -fx-background-radius: 6;" />
+                                    <Label style="-fx-text-fill: #374151; -fx-font-weight: bold; -fx-font-size: 12px;" text="Descripción de la oferta (opcional)" />
+                                    <TextArea fx:id="txtDescripcion" prefHeight="85.0" promptText="Pega aquí los requisitos o descripción del puesto (ayuda al Asistente IA)..." style="-fx-background-color: #FFFFFF; -fx-border-color: #D1D5DB; -fx-border-radius: 6; -fx-background-radius: 6;" wrapText="true" />
                                 </children>
                             </VBox>
-                            <VBox spacing="6.0">
-                                <children>
-                                    <Label style="-fx-text-fill: #374151; -fx-font-weight: bold; -fx-font-size: 12px;" text="Notas (opcional)" />
-                                    <TextArea fx:id="txtNotas" prefHeight="95.0" promptText="Añade detalles de la oferta o informacion que quieras recordar..." style="-fx-background-color: #FFFFFF; -fx-border-color: #D1D5DB; -fx-border-radius: 6; -fx-background-radius: 6;" wrapText="true" />
-                                </children>
-                            </VBox>
+
                             <HBox alignment="CENTER_LEFT" spacing="12.0" style="-fx-border-color: #F3F4F6; -fx-border-width: 1 0 0 0; -fx-padding: 16 0 0 0;">
                                 <children>
                                     <Label fx:id="lblNotaInferior" style="-fx-text-fill: #9CA3AF; -fx-font-size: 11px;" text="Puedes actualizar estos datos en cualquier momento." />

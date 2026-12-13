@@ -13,7 +13,7 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
-<BorderPane prefHeight="720.0" prefWidth="1200.0" style="-fx-background-color: #FFFFFF;" stylesheets="@estilos.css" xmlns="http://javafx.com" xmlns:fx="http://javafx.com" fx:controller="cli.EmpresasController">
+<BorderPane prefHeight="900.0" prefWidth="1320.0" style="-fx-background-color: #FFFFFF;" stylesheets="@estilos.css" xmlns="http://javafx.com" xmlns:fx="http://javafx.com" fx:controller="cli.EmpresasController">
     <left>
         <VBox prefWidth="230.0" spacing="20.0" style="-fx-background-color: #FAFAFA; -fx-border-color: #E5E7EB; -fx-border-width: 0 1 0 0;">
             <padding>
@@ -48,13 +48,13 @@
                             <graphic><ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true"><image><Image url="@images/add.png" /></image></ImageView></graphic>
                         </Button>
                         <Button fx:id="btnNavEmpresas" alignment="CENTER_LEFT" graphicTextGap="10.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" prefHeight="36.0" style="-fx-background-color: #EEF2FF; -fx-text-fill: #4F46E5; -fx-font-weight: bold; -fx-background-radius: 6; -fx-cursor: hand; -fx-padding: 0 12 0 12;" text="Empresas">
-                            <graphic><ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true"><image><Image url="@images/placeholder.png" /></image></ImageView></graphic>
+                            <graphic><ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true"><image><Image url="@images/empresas.png" /></image></ImageView></graphic>
                         </Button>
                         <Button fx:id="btnNavContactos" alignment="CENTER_LEFT" graphicTextGap="10.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" prefHeight="36.0" style="-fx-background-color: transparent; -fx-text-fill: #4B5563; -fx-cursor: hand; -fx-padding: 0 12 0 12;" text="Contactos">
-                            <graphic><ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true"><image><Image url="@images/placeholder.png" /></image></ImageView></graphic>
+                            <graphic><ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true"><image><Image url="@images/contactos.png" /></image></ImageView></graphic>
                         </Button>
                         <Button fx:id="btnNavEstadisticas" alignment="CENTER_LEFT" graphicTextGap="10.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" prefHeight="36.0" style="-fx-background-color: transparent; -fx-text-fill: #4B5563; -fx-cursor: hand; -fx-padding: 0 12 0 12;" text="Estadísticas">
-                            <graphic><ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true"><image><Image url="@images/placeholder.png" /></image></ImageView></graphic>
+                            <graphic><ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true"><image><Image url="@images/estadisticas.png" /></image></ImageView></graphic>
                         </Button>
                     </children>
                 </VBox>
