@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox prefHeight="540.0" prefWidth="640.0" spacing="18.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #E5E7EB; -fx-border-radius: 12; -fx-background-radius: 12;" xmlns="http://javafx.com" xmlns:fx="http://javafx.com" fx:controller="cli.AsistenteIAController">
+    <padding>
+        <Insets bottom="24.0" left="24.0" right="24.0" top="24.0" />
+    </padding>
+    <children>
+        <HBox alignment="CENTER_LEFT" spacing="12.0">
+            <children>
+                <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-background-color: #EEF2FF; -fx-background-radius: 8;">
+                    <graphic>
+                        <ImageView fx:id="iconIA" fitHeight="22.0" fitWidth="22.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@images/placeholder.png" />
+                            </image>
+                        </ImageView>
+                    </graphic>
+                </Label>
+                <VBox spacing="2.0">
+                    <children>
+                        <Label style="-fx-text-fill: #111827;" text="Asistente IA — Carta de presentación">
+                            <font>
+                                <Font name="System Bold" size="17.0" />
+                            </font>
+                        </Label>
+                        <Label fx:id="lblSubtituloIA" style="-fx-text-fill: #6B7280; -fx-font-size: 12px;" text="Generada localmente con Ollama para tu candidatura" />
+                    </children>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS" />
+            </children>
+        </HBox>
+        <StackPane VBox.vgrow="ALWAYS">
+            <children>
+                <TextArea fx:id="txtCartaGenerada" promptText="Aquí aparecerá tu carta de presentación..." style="-fx-background-color: #F9FAFB; -fx-border-color: #D1D5DB; -fx-border-radius: 8; -fx-background-radius: 8; -fx-font-size: 13px;" wrapText="true" />
+                <VBox fx:id="panelCargando" alignment="CENTER" spacing="12.0" style="-fx-background-color: rgba(255,255,255,0.9); -fx-background-radius: 8;">
+                    <children>
+                        <ProgressIndicator prefHeight="42.0" prefWidth="42.0" />
+                        <Label style="-fx-text-fill: #4F46E5; -fx-font-weight: bold; -fx-font-size: 13px;" text="Redactando carta de presentación con IA local..." />
+                    </children>
+                </VBox>
+            </children>
+        </StackPane>
+        <HBox fx:id="bannerErrorIA" alignment="CENTER_LEFT" managed="false" spacing="8.0" style="-fx-background-color: #FEF2F2; -fx-border-color: #FECACA; -fx-border-radius: 6; -fx-background-radius: 6; -fx-padding: 10 14 10 14;" visible="false">
+            <children>
+                <Label fx:id="lblErrorIA" style="-fx-text-fill: #DC2626; -fx-font-weight: bold; -fx-font-size: 12px;" text="No se pudo conectar con Ollama. Asegúrate de que el servidor local está iniciado." wrapText="true" />
+            </children>
+        </HBox>
+        <HBox alignment="CENTER_RIGHT" spacing="10.0">
+            <children>
+                <Button fx:id="btnCerrar" mnemonicParsing="false" onAction="#cerrar" prefHeight="36.0" style="-fx-background-color: #FFFFFF; -fx-text-fill: #374151; -fx-border-color: #D1D5DB; -fx-border-radius: 6; -fx-background-radius: 6; -fx-cursor: hand; -fx-padding: 0 16 0 16;" text="Cerrar" />
+                <Button fx:id="btnRegenerar" mnemonicParsing="false" onAction="#regenerar" prefHeight="36.0" style="-fx-background-color: #EEF2FF; -fx-text-fill: #4F46E5; -fx-font-weight: bold; -fx-background-radius: 6; -fx-cursor: hand; -fx-padding: 0 16 0 16;" text="Regenerar" />
+                <Button fx:id="btnCopiar" graphicTextGap="8.0" mnemonicParsing="false" onAction="#copiarPortapapeles" prefHeight="36.0" style="-fx-background-color: #4F46E5; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-background-radius: 6; -fx-cursor: hand; -fx-padding: 0 18 0 18;" text="Copiar texto">
+                    <graphic>
+                        <ImageView fitHeight="18.0" fitWidth="18.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@images/placeholder.png" />
+                            </image>
+                        </ImageView>
+                    </graphic>
+                </Button>
+            </children>
+        </HBox>
+    </children>
+</VBox>
