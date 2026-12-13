@@ -140,12 +140,12 @@ public class ContactosController {
     }
 
     private void configurarNavegacion() {
-        btnNavInicio.setOnAction(e -> navegarA("/fxml/inicio.fxml"));
-        btnNavCandidaturas.setOnAction(e -> navegarA("/fxml/listado.fxml"));
-        btnNavAnadir.setOnAction(e -> navegarA("/fxml/anadir_candidatura.fxml"));
-        btnNavEmpresas.setOnAction(e -> navegarA("/fxml/empresas.fxml"));
+        btnNavInicio.setOnAction(e -> navegarA("/inicio.fxml"));
+        btnNavCandidaturas.setOnAction(e -> navegarA("/listado.fxml"));
+        btnNavAnadir.setOnAction(e -> navegarA("/anadir_candidatura.fxml"));
+        btnNavEmpresas.setOnAction(e -> navegarA("/empresas.fxml"));
         btnNavContactos.setOnAction(e -> txtBuscarContacto.requestFocus());
-        btnNavEstadisticas.setOnAction(e -> navegarA("/fxml/estadisticas.fxml"));
+        btnNavEstadisticas.setOnAction(e -> navegarA("/estadisticas.fxml"));
     }
 
     @FXML

@@ -119,12 +119,12 @@ public class EmpresasController {
     }
 
     private void configurarNavegacion() {
-        btnNavInicio.setOnAction(e -> navegarA("/fxml/inicio.fxml"));
-        btnNavCandidaturas.setOnAction(e -> navegarA("/fxml/listado.fxml"));
-        btnNavAnadir.setOnAction(e -> navegarA("/fxml/anadir_candidatura.fxml"));
+        btnNavInicio.setOnAction(e -> navegarA("/inicio.fxml"));
+        btnNavCandidaturas.setOnAction(e -> navegarA("/listado.fxml"));
+        btnNavAnadir.setOnAction(e -> navegarA("/anadir_candidatura.fxml"));
         btnNavEmpresas.setOnAction(e -> txtBuscarEmpresa.requestFocus());
-        btnNavContactos.setOnAction(e -> navegarA("/fxml/contactos.fxml"));
-        btnNavEstadisticas.setOnAction(e -> navegarA("/fxml/estadisticas.fxml"));
+        btnNavContactos.setOnAction(e -> navegarA("/contactos.fxml"));
+        btnNavEstadisticas.setOnAction(e -> navegarA("/estadisticas.fxml"));
     }
 
     @FXML
